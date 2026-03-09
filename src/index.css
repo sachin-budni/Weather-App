@@ -1,0 +1,9 @@
+/* Default CSS removed to rely on Tailwind CSS for the Weather App */
+
+.map-gradient {
+    background: radial-gradient(circle at center, transparent 0%, rgba(43, 140, 238, 0.05) 100%);
+}
+
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
