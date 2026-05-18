@@ -3,6 +3,26 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import Sidebar from './Sidebar';
 import Header from './Header';
+import SavedLocationsWidget from './SavedLocationsWidget';
+import { useSavedLocations } from './SavedLocationsContext';
+
+// Bookmark button for saving a location
+const SaveBookmarkButton = ({ location }) => {
+    const { addLocation, removeLocation, isLocationSaved } = useSavedLocations();
+    if (!location) return null;
+    const saved = isLocationSaved(location.id);
+    return (
+        <button
+            onClick={() => saved ? removeLocation(location.id) : addLocation(location)}
+            className={`p-1.5 rounded-lg transition-colors ${saved ? 'text-primary hover:bg-primary/10' : 'text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 hover:text-primary'}`}
+            title={saved ? 'Remove from saved' : 'Save location'}
+        >
+            <span className="material-symbols-outlined text-lg" style={saved ? { fontVariationSettings: "'FILL' 1" } : {}}>
+                bookmark
+            </span>
+        </button>
+    );
+};
 
 const Weather = () => {
     const [weatherData, setWeatherData] = useState(null);
@@ -220,13 +240,16 @@ const Weather = () => {
                                             </div>
                                         </div>
                                     </div>
-                                    <button
-                                        onClick={() => setShowLocationBanner(false)}
-                                        className="flex-shrink-0 p-1.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-700/60 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
-                                        title="Dismiss"
-                                    >
-                                        <span className="material-symbols-outlined text-lg">close</span>
-                                    </button>
+                                    <div className="flex items-center gap-1 flex-shrink-0">
+                                        <SaveBookmarkButton location={selectedLocation} />
+                                        <button
+                                            onClick={() => setShowLocationBanner(false)}
+                                            className="p-1.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-700/60 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+                                            title="Dismiss"
+                                        >
+                                            <span className="material-symbols-outlined text-lg">close</span>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         )}
@@ -422,6 +445,9 @@ const Weather = () => {
                                 </section>
                             );
                         })()}
+
+                        {/* Saved Locations Widget */}
+                        <SavedLocationsWidget onSelectLocation={handleLocationSelect} />
                     </div>
                 </div>
             </main>

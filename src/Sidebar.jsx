@@ -8,6 +8,8 @@ const Sidebar = ({ className = "" }) => {
         { name: 'Dashboard', path: '/', icon: 'dashboard' },
         { name: 'Map View', path: '/map', icon: 'map', multiline: true },
         { name: 'History', path: '/history', icon: 'history', fillActive: true },
+        { name: 'Alerts', path: '/alerts', icon: 'warning', fillActive: true },
+        { name: 'Compare', path: '/compare', icon: 'compare_arrows', fillActive: true },
         { name: 'Settings', path: '/settings', icon: 'settings', fillActive: true },
     ];
 
