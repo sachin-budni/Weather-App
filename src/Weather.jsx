@@ -276,22 +276,117 @@ const Weather = () => {
                                 </div>
                             </div>
                         </section>
-                        {/* Middle Section: 24-Hour Forecast */}
-                        <section className="space-y-4">
-                            <div className="flex items-center justify-between">
-                                <h3 className="text-lg font-bold tracking-tight">Hourly Forecast</h3>
-                                <button className="text-sm font-semibold text-primary">View More</button>
+                        {/* Middle Section: 24-Hour Forecast — Premium Redesign */}
+                        <section className="bg-white dark:bg-slate-900/80 rounded-3xl border border-slate-200/60 dark:border-slate-800 shadow-sm overflow-hidden">
+                            {/* Section Header */}
+                            <div className="flex items-center justify-between px-6 pt-6 pb-2">
+                                <div className="flex items-center gap-3">
+                                    <div className="p-2 bg-primary/10 rounded-xl">
+                                        <span className="material-symbols-outlined text-primary text-lg">schedule</span>
+                                    </div>
+                                    <div>
+                                        <h3 className="text-base font-extrabold tracking-tight text-slate-800 dark:text-slate-100">Hourly Forecast</h3>
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Next 24 hours</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                    <div className="flex items-center gap-1.5">
+                                        <span className="w-2 h-2 rounded-full bg-primary"></span>
+                                        <span className="text-[10px] font-bold text-slate-400">Temp</span>
+                                    </div>
+                                    <div className="flex items-center gap-1.5">
+                                        <span className="w-2 h-2 rounded-full bg-blue-300"></span>
+                                        <span className="text-[10px] font-bold text-slate-400">Rain</span>
+                                    </div>
+                                </div>
                             </div>
-                            <div className="flex gap-4 overflow-x-auto pb-4 custom-scrollbar">
-                                {/* Hourly Cards */}
+
+                            {/* Temperature Sparkline SVG */}
+                            {(() => {
+                                const temps = nextHours.map(h => h.temp);
+                                const minT = Math.min(...temps);
+                                const maxT = Math.max(...temps);
+                                const range = maxT - minT || 1;
+                                const svgW = nextHours.length * 90;
+                                const svgH = 60;
+                                const padY = 8;
+
+                                const points = temps.map((t, i) => {
+                                    const x = i * 90 + 45;
+                                    const y = padY + (1 - (t - minT) / range) * (svgH - padY * 2);
+                                    return `${x},${y}`;
+                                });
+
+                                const areaPoints = [...points, `${(temps.length - 1) * 90 + 45},${svgH}`, `45,${svgH}`];
+
+                                return (
+                                    <div className="px-6 overflow-x-auto custom-scrollbar" style={{ scrollbarWidth: 'thin' }}>
+                                        <div style={{ minWidth: `${svgW}px` }}>
+                                            <svg width={svgW} height={svgH} className="block">
+                                                <defs>
+                                                    <linearGradient id="tempGrad" x1="0" y1="0" x2="0" y2="1">
+                                                        <stop offset="0%" stopColor="#2b8cee" stopOpacity="0.2" />
+                                                        <stop offset="100%" stopColor="#2b8cee" stopOpacity="0" />
+                                                    </linearGradient>
+                                                </defs>
+                                                <polygon points={areaPoints.join(' ')} fill="url(#tempGrad)" />
+                                                <polyline points={points.join(' ')} fill="none" stroke="#2b8cee" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                                                {temps.map((t, i) => {
+                                                    const x = i * 90 + 45;
+                                                    const y = padY + (1 - (t - minT) / range) * (svgH - padY * 2);
+                                                    return (
+                                                        <circle key={i} cx={x} cy={y} r={i === 0 ? 5 : 3} fill={i === 0 ? '#2b8cee' : '#fff'} stroke="#2b8cee" strokeWidth="2" />
+                                                    );
+                                                })}
+                                            </svg>
+                                        </div>
+                                    </div>
+                                );
+                            })()}
+
+                            {/* Hourly Cards Scroll */}
+                            <div className="flex overflow-x-auto pb-5 px-6 pt-1 custom-scrollbar gap-0">
                                 {nextHours.map((hour, idx) => {
                                     const info = getWeatherInfo(hour.code, hour.isDay);
                                     const isCurrent = idx === 0;
+                                    const hasRain = hour.code >= 51 && hour.code <= 82;
+
                                     return (
-                                        <div key={idx} className={`flex flex-col items-center justify-between min-w-[90px] p-4 rounded-2xl border ${isCurrent ? 'bg-primary text-white border-transparent shadow-lg shadow-primary/30' : 'bg-white dark:bg-background-dark/50 border-primary/5 shadow-sm'}`}>
-                                            <span className={`text-xs font-bold ${isCurrent ? 'opacity-80 text-blue-50' : 'text-slate-400'}`}>{isCurrent ? 'Now' : formatTime(hour.time)}</span>
-                                            <span className={`material-symbols-outlined text-3xl my-3 ${isCurrent ? '' : info.color}`} style={{ fontVariationSettings: "'FILL' 1" }}>{info.icon}</span>
-                                            <span className="text-lg font-black">{Math.round(hour.temp)}°</span>
+                                        <div key={idx} className="flex flex-col items-center flex-shrink-0" style={{ width: '90px' }}>
+                                            {/* Time */}
+                                            <span className={`text-[11px] font-bold mb-1 ${isCurrent ? 'text-primary' : 'text-slate-400'}`}>
+                                                {isCurrent ? 'Now' : formatTime(hour.time)}
+                                            </span>
+
+                                            {/* Weather Icon Card */}
+                                            <div className={`relative flex flex-col items-center justify-center w-16 py-3 rounded-2xl transition-all duration-300 ${
+                                                isCurrent
+                                                    ? 'bg-primary text-white shadow-lg shadow-primary/30 scale-105'
+                                                    : 'bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                            }`}>
+                                                <span
+                                                    className={`material-symbols-outlined text-2xl ${isCurrent ? 'text-white' : info.color}`}
+                                                    style={{ fontVariationSettings: "'FILL' 1" }}
+                                                >
+                                                    {info.icon}
+                                                </span>
+                                                <span className={`text-sm font-black mt-1 ${isCurrent ? 'text-white' : 'text-slate-800 dark:text-slate-100'}`}>
+                                                    {Math.round(hour.temp)}°
+                                                </span>
+
+                                                {/* Rain indicator dot */}
+                                                {hasRain && (
+                                                    <div className={`absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full ${isCurrent ? 'bg-white' : 'bg-blue-400'}`}></div>
+                                                )}
+                                            </div>
+
+                                            {/* Precipitation mini bar */}
+                                            <div className="mt-2 w-8 h-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                                <div
+                                                    className="h-full bg-blue-300 rounded-full transition-all"
+                                                    style={{ width: hasRain ? '100%' : '0%' }}
+                                                ></div>
+                                            </div>
                                         </div>
                                     );
                                 })}
